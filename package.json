@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "playtest": "node tools/playtest.mjs"
+    "playtest": "node tools/playtest.mjs",
+    "publish-game": "node tools/publish.mjs"
   },
   "dependencies": {
     "@fontsource/alegreya-sans": "^5.3.1",

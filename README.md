@@ -10,6 +10,12 @@ npm run dev        # http://127.0.0.1:8790
 npm run build      # makes dist/, ready for any static host
 ```
 
+## Online
+
+Play: https://riajulhaqueshuvo.github.io/Shadow-Switch/
+
+`npm run publish-game` builds the game and updates the online version (branch `gh-pages`).
+
 ## What is built (version 0.2, Chapter 1)
 
 - 5 missions, prologue, dialogue, 5 memories, objectives, chests, checkpoints
