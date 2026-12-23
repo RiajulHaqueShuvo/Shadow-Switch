@@ -2,6 +2,7 @@
 // Limb angles: 0 = straight down, 90 = forward, 180 = up. Knees and elbows are relative.
 import { humanParts, bladeLen } from './PartPainter.js';
 import { beastParts } from './BeastPainter.js';
+import { golemParts } from './GolemPainter.js';
 import { LOOKS } from './looks.js';
 import { drawCape } from './Atlas.js';
 
@@ -48,8 +49,19 @@ export function solveBeast(p, out) {
   if (p.r) { const r = p.r * D; for (const n in out) if (n !== 'pts') spin(out[n], r, -60); for (const n in out.pts) spin(out.pts[n], r, -60); }
   return out;
 }
+const UA = 25; const FA = 44; // the golem's upper arm, and elbow to knuckles
+/** The golem: human legs, a short wide trunk and arms that reach the ground. */
+export function solveGolem(p, out) {
+  const lean = p.to * D; const ux = Math.sin(lean); const uy = -Math.cos(lean); const pt = (o, a, l) => ({ x: o.x + Math.sin(a * D) * l, y: o.y + Math.cos(a * D) * l });
+  const hip = { x: p.hx, y: 0 }; const hf = { x: hip.x - 6, y: 2 }; const hb = { x: hip.x + 8, y: 2 }; const kf = pt(hf, p.tu, TH); const kb = pt(hb, p.su, TH); const af = pt(kf, p.tu - p.tl, SH); const ab = pt(kb, p.su - p.sl, SH); const dy = -(Math.max(af.y, ab.y) + 9) * p.pl - 60 * (1 - p.pl) + p.hy; for (const q of [hip, hf, hb, kf, kb, af, ab]) q.y += dy;
+  const on = (x, y) => ({ x: hip.x + ux * y + Math.cos(lean) * x, y: hip.y + uy * y + Math.sin(lean) * x }); const waist = on(0, 11); const neck = on(9, 64); const sf = on(-13, 54); const sb = on(24, 52); const ef = pt(sf, p.au, UA); const eb = pt(sb, p.bu, UA); const wf = pt(ef, p.au + p.al, FA); const wb = pt(eb, p.bu + p.bl, FA);
+  const set = (n, o, rot) => { const t = out[n] || (out[n] = {}); t.x = o.x; t.y = o.y; t.rot = rot; }; const hd = lean * 0.4 + p.hd * D;
+  set('pelvis', hip, lean * 0.4); set('torso', waist, lean); set('head', neck, hd); set('thighF', hf, -p.tu * D); set('thighB', hb, -p.su * D); set('shinF', kf, -(p.tu - p.tl) * D); set('shinB', kb, -(p.su - p.sl) * D); set('footF', af, (p.fa - (p.tu - p.tl) * 0.45) * D); set('footB', ab, (p.fb - (p.su - p.sl) * 0.45) * D); set('uarmF', sf, -p.au * D); set('farmF', ef, -(p.au + p.al) * D); set('uarmB', sb, -p.bu * D); set('farmB', eb, -(p.bu + p.bl) * D);
+  const chest = { x: waist.x + ux * 32 + Math.cos(lean) * 17, y: waist.y + uy * 32 + Math.sin(lean) * 17 }; const eye = { x: neck.x + Math.cos(hd) * 11 + Math.sin(hd) * 13, y: neck.y + Math.sin(hd) * 11 - Math.cos(hd) * 13 }; out.pts = { tip: wf, mid: ef, hand: wb, eye, mouth: eye, chest, cape: sf, capeF: sf };
+  if (p.r) { const r = p.r * D; for (const n in out) if (n !== 'pts') spin(out[n], r, -60); for (const n in out.pts) spin(out.pts[n], r, -60); } return out;
+}
 export const resolveLook = (l) => (typeof l === 'string' ? LOOKS[l] : l);
-export const partsFor = (l, key) => (l.beast ? beastParts(key, l) : humanParts(l));
+export const partsFor = (l, key) => (l.beast ? beastParts(key, l) : l.golem ? golemParts(key, l) : humanParts(l));
 
 /** Draws a character into a normal 2D canvas (menu portraits, dialogue). */
 export function drawToCanvas(ctx, lookIn, pose, x, y, scale) {

@@ -3,6 +3,7 @@ import { Backdrop, ensureFx } from './Backdrop.js';
 import { World } from '../systems/World.js';
 import { THEME } from '../art/Scenery.js';
 import { Input } from '../systems/InputSystem.js';
+import { BOSS_AT } from '../audio/themes.js';
 import { Audio } from '../systems/AudioSystem.js';
 import { UI } from '../ui/UI.js';
 
@@ -15,7 +16,7 @@ export class GameScene extends Phaser.Scene {
     this.back = this.add.image(0, 0, 'fx-glow').setBlendMode('ADD').setDepth(12.5).setAlpha(0.34).setScale(2.5, 3.5);
     this.dark = this.add.rectangle(0, 0, 10, 10, 0x9a70ff).setBlendMode('MULTIPLY').setDepth(2.5).setAlpha(0); this.bars = this.add.graphics().setDepth(45);
     this.wall = this.add.particles(0, 0, 'fx-glow', { emitting: false, speedY: { min: -190, max: -60 }, speedX: { min: -14, max: 14 }, scale: { start: 0.5, end: 0 }, alpha: { start: 0.75, end: 0 }, lifespan: 900, tint: 0x9a45ff, blendMode: 'ADD' }).setDepth(35);
-    Input.clear(); Input.enabled = true; Audio.place(M.theme); Audio.heat(0); Audio.music('calm'); Audio.prepare(M.theme, ['fight', ...(M.chase || M.encounters.some((e) => e.boss) ? ['boss'] : [])]); this.cameras.main.fadeIn(600, 5, 2, 10); UI.enterGame(this.world); UI.missionTitle(M); this.world.after(1.9, () => this.world.talk(M.startTalk));
+    Input.clear(); Input.enabled = true; Audio.place(M.theme); Audio.heat(0); Audio.music('calm'); Audio.prepare(M.theme, ['fight', ...((M.chase || M.encounters.some((e) => e.boss || e.music === 'boss')) && BOSS_AT.includes(M.theme) ? ['boss'] : [])]); this.cameras.main.fadeIn(600, 5, 2, 10); UI.enterGame(this.world); UI.missionTitle(M); this.world.after(1.9, () => this.world.talk(M.startTalk));
     this.events.once('shutdown', () => { this.world.dispose(); });
   }
   update(_, ms) {

@@ -1,7 +1,7 @@
 // Plays the finished sound files. Playing one is a single node, so a busy game can not make the sound stutter.
 // The files are made by tools/build-sound.mjs from src/audio/synth.js.
 import { Save } from './SaveSystem.js';
-import { THEME, LEN, RATE, SFX_RATE, PAD } from '../audio/themes.js';
+import { THEME, LEN, RATE, SFX_RATE, PAD, BOSS_AT } from '../audio/themes.js';
 import SPRITE from '../audio/sfx.json';
 const FILES = import.meta.glob('../audio/*.mp3', { eager: true, query: '?url', import: 'default' }); const url = (n) => FILES[`../audio/${n}.mp3`];
 let ac; let mus; let sfx; let meter; let air; let hot; let hush;
@@ -62,6 +62,6 @@ export const Audio = {
   info() { return { now, want, effects: !!sprite, zero, loading: [...busy] }; },
   /** The loop that plays now, for the tests. */
   loop() { return loops[now]?.main; }, sprite() { return { b: sprite, zero, clips: SPRITE.clips }; },
-  music(m) { want = m; sync(); },
+  music(m) { want = m === 'boss' && !BOSS_AT.includes(place) ? 'fight' : m; sync(); },
 };
 const VARY = new Set(['slash', 'heavy', 'hit', 'step', 'land', 'jump', 'dash', 'block', 'hurt', 'bow']);

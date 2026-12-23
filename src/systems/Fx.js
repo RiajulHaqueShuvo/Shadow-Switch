@@ -8,10 +8,12 @@ const SWEEP = {
 };
 /** The front of the hunting dark: solid behind, torn smoke at the edge. */
 function paintDread() { const cv = document.createElement('canvas'); cv.width = 750; cv.height = 600; const c = cv.getContext('2d'); c.fillStyle = '#07010f'; c.fillRect(0, 0, 560, 600); for (let i = 0; i < 260; i++) { const y = Math.random() * 600; const x = 545 + Math.random() ** 2 * 170; const r = 60 - (x - 545) * 0.27 + Math.random() * 14; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, i % 6 ? 'rgba(7,1,15,.75)' : 'rgba(86,24,170,.4)'); g.addColorStop(1, 'rgba(7,1,15,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); } return cv; }
-export function fxTexture(scene, kind, color) { const key = `fx-${kind}-${color}`; if (!scene.textures.exists(key)) scene.textures.addCanvas(key, { dread: paintDread, slash: paintSlash, spear: paintSpear, flame: paintFlame, shield: paintShield }[kind](color)); return key; }
+/** The stone the Guardian throws. */
+function paintRock() { const cv = document.createElement('canvas'); cv.width = cv.height = 130; const c = cv.getContext('2d'); c.translate(65, 65); c.beginPath(); for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283; const r = 44 + ((i * 37) % 13); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); const g = c.createLinearGradient(30, -50, -30, 50); g.addColorStop(0, '#d0dcd0'); g.addColorStop(0.5, '#6f837f'); g.addColorStop(1, '#1c282a'); c.shadowColor = '#5affdc'; c.shadowBlur = 18; c.fillStyle = g; c.fill(); c.shadowBlur = 0; c.lineWidth = 3; c.strokeStyle = '#0a1214'; c.stroke(); c.strokeStyle = '#8fffe6'; c.lineWidth = 3.4; c.beginPath(); c.moveTo(-30, -18); c.lineTo(-6, -4); c.lineTo(-12, 16); c.lineTo(14, 30); c.moveTo(-6, -4); c.lineTo(20, -20); c.stroke(); return cv; }
+export function fxTexture(scene, kind, color) { const key = `fx-${kind}-${color}`; if (!scene.textures.exists(key)) scene.textures.addCanvas(key, { rock: paintRock, dread: paintDread, slash: paintSlash, spear: paintSpear, flame: paintFlame, shield: paintShield }[kind](color)); return key; }
 export class Fx {
   constructor(scene, low) {
-    this.s = scene; this.k = low ? 0.5 : 1; this.trails = []; this.tele = []; this.pool = []; this.slashes = [];
+    this.s = scene; this.k = low ? 0.5 : 1; this.trails = []; this.tele = []; this.pool = []; this.slashes = []; this.beams = [];
     const em = (tex, o, d = 30) => scene.add.particles(0, 0, tex, { emitting: false, ...o }).setDepth(d);
     this.eSpark = em('fx-spark', { speed: { min: 160, max: 620 }, angle: { min: 0, max: 360 }, scaleX: { start: 0.5, end: 0.1 }, scaleY: { start: 0.42, end: 0.05 }, lifespan: { min: 130, max: 320 }, blendMode: 'ADD', rotate: { onEmit: (p) => (p ? Phaser.Math.RadToDeg(Math.atan2(p.velocityY, p.velocityX)) + 90 : 0) } });
     this.eGlow = em('fx-glow', { speed: { min: 40, max: 260 }, angle: { min: 0, max: 360 }, scale: { start: 0.24, end: 0 }, lifespan: { min: 240, max: 620 }, gravityY: -120, blendMode: 'ADD' });
@@ -37,6 +39,10 @@ export class Fx {
     const S = SWEEP[clip]; if (!S || ent.rig.beast) return; const life = sec + 0.13; const add = (o) => { const key = fxTexture(this.s, S.spear ? 'spear' : 'slash', color); const m = this.s.add.image(0, 0, key).setDepth(o.back || S.spear ? ent.rig.depth - 0.3 : 21); const g = this.s.add.image(0, 0, key).setBlendMode(ADD).setDepth(22); if (S.spear) for (const i of [m, g]) i.setOrigin(0.62, 0.5); else for (const i of [m, g]) i.setOrigin(150 / 360, 0.5); this.slashes.push({ ent, S, m, g, t: 0, life, k: reach / 88, ...o }); }; add({}); if (S.both) add({ back: true });
   }
   flame(x, y, face) { this.eFlame.ops.angle.loadConfig({ angle: face > 0 ? { min: -14, max: 20 } : { min: 160, max: 194 } }); this.eFlame.emitParticleAt(x, y, this.n(3)); }
+  /** The Stone Guardian's ray, drawn fresh every frame. */
+  beam(x, y, x2, y2) { this.beams.push([x, y, x2, y2]); this.sparks(x2, y2 - 4, 0, 0x8fffe6, 4); if (Math.random() < 0.4) this.dust(x2, y2, 2); }
+  /** Hot air (or wind) that carries a gliding Kael. */
+  draft(x, y) { this.eDraft ||= this.s.add.particles(0, 0, 'fx-glow', { emitting: false, speedY: { min: -330, max: -190 }, speedX: { min: -14, max: 14 }, scaleX: { start: 0.07, end: 0.02 }, scaleY: { start: 0.8, end: 0.3 }, alpha: { start: 0.55, end: 0 }, lifespan: { min: 500, max: 950 }, blendMode: 'ADD', tint: 0xffd9a0 }).setDepth(7); this.eDraft.emitParticleAt(x, y, 1); }
   img(key, x, y, color, depth = 31) { return this.s.add.image(x, y, key).setTint(color).setBlendMode(ADD).setDepth(depth); }
   tw(o, props, ms, ease = 'Cubic.Out') { this.s.tweens.add({ targets: o, ...props, duration: ms, ease, onComplete: () => o.destroy() }); }
   ring(x, y, color, r = 100, ms = 380) { const i = this.img('fx-ring', x, y, color).setScale(0.1); this.tw(i, { scale: r / 28, alpha: 0 }, ms); }
@@ -72,6 +78,7 @@ export class Fx {
       }
       q.m.setAlpha(al * (S.dim ? 0.6 : 1)); q.g.setAlpha(al * (S.spear ? 0.3 : 0.16)); return true;
     });
+    for (const [x, y, x2, y2] of this.beams) for (const [k, c, a] of [[26, 0x1f9a88, 0.35], [13, 0x5affdc, 0.7], [5, 0xffffff, 1]]) { g.lineStyle(k, c, a).lineBetween(x, y, x2, y2); g.fillStyle(c, a).fillEllipse(x2, y2, k * 3.4, k * 1.5); } this.beams = [];
     const m = this.markG.clear();
     this.tele = this.tele.filter((t) => {
       t.t += dt; const k = t.e ? t.e.st / (t.e.wT || t.sec) : t.t / t.sec;

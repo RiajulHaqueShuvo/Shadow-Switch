@@ -5,7 +5,7 @@ let uid = 1;
 export class Fighter {
   constructor(world, x, y, { look, w = 34, h = 96, scale = 1, depth = 12 }) {
     Object.assign(this, { world, x, y, w, h, scale, id: uid++, vx: 0, vy: 0, face: 1, onGround: false, hitWall: false, drop: 0, inv: 0, alpha: 1, dead: false, state: 'idle', st: 0, grav: 1 });
-    this.rig = new RigView(world.scene, look, depth); this.anim = new AnimationController(this.rig.beast);
+    this.rig = new RigView(world.scene, look, depth); this.anim = new AnimationController(this.rig.beast, this.rig.golem);
   }
   set(state) { this.state = state; this.st = 0; }
   get cy() { return this.y - this.h * 0.55; }

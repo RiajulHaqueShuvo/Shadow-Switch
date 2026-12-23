@@ -33,7 +33,7 @@
 | Chapter | জায়গা | Boss | যে রহস্যের উত্তর মেলে |
 | --- | --- | --- | --- |
 | 1. Ashes of Elarion | পোড়া গ্রাম, বন, aqueduct, পুরনো gate | **Hollow Beast** | Lyra কেন Shadow Realm-এ গেল? তাকে কেউ নেয়নি, সে নিজেই গিয়েছিল |
-| 2. The Stone Oath | রাজধানীর ধ্বংসাবশেষ, council hall | **Stone Guardian** | রাজ্যের পতনের জন্য কে দায়ী? Council, এবং তারা একা নয় |
+| 2. The Stone Oath | রাজধানীর ধ্বংসাবশেষ, council hall | **Stone Guardian** | রাজ্যের পতনের জন্য কে দায়ী? Council, এবং তারা একা নয় **(তৈরি হয়েছে: mission 6–10)** |
 | 3. The Broken Brother | তুষার দুর্গ, Guardian academy | **Fallen Knight** (Aldric, Kael-এর গুরু) | Kael-এর Shadow Power কোথা থেকে এলো? |
 | 4. The Loom of Night | Shadow Realm | **Void Weaver** | বাবা কি সত্যিই মারা গেছেন? (Twist 1 ও 2) |
 | 5. Eclipse | ভাঙা আকাশ, throne | **Eclipse King** | Eclipse King কেন Kael-কে বাঁচিয়ে রাখে? (Twist 3) |

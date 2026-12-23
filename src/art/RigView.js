@@ -1,5 +1,5 @@
 // Shows a rig in Phaser: one Image per body part, plus a torn cape that bends like cloth.
-import { solveHuman, solveBeast, resolveLook, partsFor } from './Rig.js';
+import { solveHuman, solveBeast, solveGolem, resolveLook, partsFor } from './Rig.js';
 import { PS } from './PartPainter.js';
 import { capePart } from './Atlas.js';
 
@@ -9,7 +9,7 @@ export class RigView {
   constructor(scene, lookIn, depth = 10) { this.scene = scene; this.depth = depth; this.out = {}; this.root = scene.add.container(0, 0).setDepth(depth); this.flashT = 0; this.coat = 0; this.setLook(lookIn); }
   tex(part) { if (!this.scene.textures.exists(part.key)) this.scene.textures.addCanvas(part.key, part.canvas); return part.key; }
   setLook(lookIn) {
-    const look = resolveLook(lookIn); this.look = look; this.beast = !!look.beast; this.bulk = this.beast ? 1 : look.bulk || 1; this.root.removeAll(true); this.imgs = [];
+    const look = resolveLook(lookIn); this.look = look; this.beast = !!look.beast; this.golem = !!look.golem; this.bulk = this.beast || this.golem ? 1 : look.bulk || 1; this.root.removeAll(true); this.imgs = [];
     for (const { name, part, shade } of partsFor(look, typeof lookIn === 'string' ? lookIn : 'x')) {
       const im = this.scene.add.image(0, 0, this.tex(part)).setScale(1 / PS).setOrigin(part.px / part.w, part.py / part.h); const g = Math.round(255 * shade); const base = (g << 16) | (g << 8) | g;
       this.imgs.push({ name, im, base }); this.root.add(im);
@@ -30,7 +30,7 @@ export class RigView {
   flash(sec, color = 0xffffff) { this.flashT = sec; this.flashC = color; this.paint(); }
   update(dt, pose, x, y, face, scale = 1, alpha = 1) {
     scale *= this.bulk; if (dt > 0) { const v = this.x === undefined ? 0 : ((x - this.x) * face) / dt; this.coat += (Math.max(-26, Math.min(34, v * 0.085)) - this.coat) * (1 - Math.exp(-dt * 9)); } pose.coat = this.coat + Math.sin(this.scene.time.now / 380) * 2.4;
-    (this.beast ? solveBeast : solveHuman)(pose, this.out, this.look);
+    (this.beast ? solveBeast : this.golem ? solveGolem : solveHuman)(pose, this.out, this.look);
     for (const { name, im } of this.imgs) { const t = this.out[name]; if (t) { im.x = t.x; im.y = t.y; im.rotation = t.rot; } }
     this.root.setPosition(x, y).setScale(face * scale, scale).setAlpha(alpha); this.x = x; this.y = y; this.face = face; this.scale = scale;
     if (this.flashT > 0) { this.flashT -= dt; if (this.flashT <= 0) this.paint(); }

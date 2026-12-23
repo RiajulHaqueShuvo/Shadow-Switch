@@ -1,5 +1,5 @@
 // Paints body parts to canvases once, then caches them. Used by the game and by menu portraits.
-import { atlasPart } from './Atlas.js';
+import { atlasPart, dyed } from './Atlas.js';
 
 export const PS = 4; // canvas pixels per game unit
 const cache = new Map();
@@ -28,11 +28,13 @@ function limb(c, len, a, b, s, ink = true) {
 function glowLine(c, s, pts, lw = 1.2) { if (!s.glow) return; c.save(); c.strokeStyle = s.glow; c.shadowColor = s.glow; c.shadowBlur = 10; c.lineWidth = lw; c.beginPath(); pts(c); c.stroke(); c.restore(); }
 
 // ---- weapons point down from the grip. `len` is where the tip is.
-const LEN = { guardian_sword: 62, iron_blade: 62, shadow_fang: 58, eclipse_blade: 74, void_reaper: 72, jagged: 56, dagger: 38, great: 76, bow: 30, hammer: 30 };
+const LEN = { guardian_sword: 62, iron_blade: 62, shadow_fang: 58, eclipse_blade: 74, void_reaper: 72, jagged: 56, dagger: 38, great: 76, bow: 30, hammer: 30, staff: 46, oathbreaker: 66 };
 export const bladeLen = (id) => LEN[id] || 50;
 function weapon(id) {
   if (id === 'bow') return finish(part('wp:bow', 44, 84, 26, 42, (c) => { c.strokeStyle = 'rgba(255,240,190,.7)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(-14, -34); c.lineTo(-14, 34); c.stroke(); c.strokeStyle = '#1b160e'; c.lineWidth = 5; const p = () => { c.beginPath(); c.moveTo(-14, -35); c.quadraticCurveTo(8, -24, 0, 0); c.quadraticCurveTo(8, 24, -14, 35); c.stroke(); }; p(); c.strokeStyle = '#a8894a'; c.lineWidth = 2.8; p(); }), '#ffe9a8', { dark: 0.4 });
   if (id === 'hammer') return part('wp:hammer', 30, 52, 15, 10, (c) => { shape(c, '#6b4a32', (p) => p.rect(-1.6, -6, 3.2, 36)); shape(c, gx(c, -10, 10, '#3b4152', '#a9b7c9', '#5a6478'), (p) => p.rect(-10, 24, 20, 12)); });
+  if (id === 'staff') return finish(part('wp:staff', 40, 100, 20, 36, (c) => { shape(c, gx(c, -2, 2, '#1a1412', '#7a6040', '#2a1e16'), (p) => p.rect(-1.8, -34, 3.6, 72)); c.shadowColor = '#6affe0'; c.shadowBlur = 24; shape(c, '#d8fff4', (p) => { p.moveTo(0, 36); p.lineTo(6, 45); p.lineTo(0, 56); p.lineTo(-6, 45); }); c.shadowBlur = 0; c.strokeStyle = '#d8b064'; c.lineWidth = 2.6; c.beginPath(); c.arc(0, 45, 11, -0.9, 4.05); c.stroke(); }), '#ffe9a8', { dark: 0.2 });
+  if (id === 'oathbreaker') return dyed(atlasPart('wp:eclipse_blade'), '#5fe0c8');
   return atlasPart(`wp:${id}`);
 }
 const shield = () => finish(part('wp:shield', 44, 66, 22, 33, (c) => {
@@ -50,7 +52,7 @@ export function humanParts(look) {
     ['torso', A('torso', c), 1], ['head', atlasPart(`head:${look.base}:${look.helmet || 'base'}`), 1], sw && sw !== 'bow' && ['weapon', weapon(sw), 1], ['farmF', A('farm', look.gloves), 1], ['uarmF', A('uarm', c), 1],
   ];
   // a shield is carried in front of the body
-  const out = list.filter(Boolean).map(([name, p, shade]) => ({ name, part: p, shade }));
+  const wear = (p, name) => (look.stone ? dyed(p, look.stone, true) : look.dye && name !== 'weapon' ? dyed(p, look.dye) : p); const out = list.filter(Boolean).map(([name, p, shade]) => ({ name, part: wear(p, name), shade }));
   if (look.shield) { const i = out.findIndex((x) => x.name === 'shield'); out.push(out.splice(i, 1)[0]); }
   return out;
 }

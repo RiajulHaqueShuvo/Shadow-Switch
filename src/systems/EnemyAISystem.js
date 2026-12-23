@@ -11,6 +11,7 @@ export const EnemyAI = {
     switch (e.state) {
       case 'blink': { e.vx = 0; if (e.st < 0.22) { e.alpha = 1 - e.st / 0.22; return; } if (!e.gone2) { e.gone2 = true; const s = p.face || 1; let x = w.clampX(p.x - s * 74); if (w.floorAt(x, p.y - 30) > p.y + 60) x = w.clampX(p.x + s * 74); e.x = x; e.y = Math.min(w.floorAt(x, p.y - 30), 440); e.rig.pts = null; w.fx.ring(x, e.y - 50, 0xb04aff, 70); w.fx.aura(x, e.y, 96, 3); Audio.play('shadow'); } e.alpha = Math.min(1, (e.st - 0.3) / 0.16); e.faceTo(p.x); if (e.st > 0.46) { e.alpha = 1; e.gone2 = false; e.blinkCd = d.blink * w.diff.cooldown * (0.8 + Math.random() * 0.5); const pick = Math.random() < 0.5 ? 'behind' : 'twin'; e.startAttack(d.attacks.find((q) => q.id === pick)); } return; }
       case 'spawn': e.anim.play('idle'); e.alpha = Math.min(1, e.st / 0.5); if (e.st > 0.6) { e.alpha = 1; e.set('detect'); } return;
+      case 'wake': e.brake(dt); e.shakeX = Math.sin(e.st * 70) * 1.6; e.anim.play(e.st < 0.55 ? 'statue' : 'guardIdle', { blend: 0.3 }); if (e.st > 0.95) { e.shakeX = 0; e.set('detect'); } return;
       case 'patrol': {
         const go = Math.sin(w.time * 0.8 + e.id) > 0 ? 1 : -1; if (Math.abs(Math.sin(w.time * 0.8 + e.id)) > 0.5 && w.groundAhead(e, go)) { e.vx = go * e.speed * 0.3; e.face = go; walk(e, 'walk', 0.7); } else { e.brake(dt); e.anim.play('idle'); }
         if ((dist < d.detect && Math.abs(p.y - e.y) < 170) || e.aggro) { e.set('detect'); w.fx.alert(e); } return;
@@ -41,7 +42,7 @@ export const EnemyAI = {
     if (!e.onGround) { if (!e.rig.beast) e.anim.play(e.vy < 0 ? 'jump' : 'fall'); return; }
     e.faceTo(p.x);
     if (e.cool <= 0 && Math.abs(p.y - e.y) < (d.ranged ? 260 : 85) && w.tokens() < w.diff.tokens) {
-      const opts = d.attacks.filter((a) => !a.chainOnly && dist < a.range + p.w / 2 && dist > (a.minRange || 0) && (!a.projectile || dist > 120)); if (opts.length) { const a = opts[Math.floor(Math.random() * opts.length)]; e.startAttack(a); e.stopChain = a.next && !d.miniboss ? Math.random() > 0.4 + w.diff.chain : false; return; }
+      const opts = d.attacks.filter((a) => !a.chainOnly && dist < a.range + p.w / 2 && dist > (a.minRange || 0) && (!a.projectile || dist > 120) && (!a.ward || w.enemies.some((o) => o !== e && !o.dead && !o.def.nest && !(o.ward > 0) && o.state !== 'sleep'))); if (opts.length) { const a = opts[Math.floor(Math.random() * opts.length)]; e.startAttack(a); e.stopChain = a.next && !d.miniboss ? Math.random() > 0.4 + w.diff.chain : false; return; }
     }
     // no turn to attack yet: keep some distance and circle
     const waiting = w.tokens() >= w.diff.tokens && !d.ranged; const want = d.ranged ? d.prefer : waiting || e.cool > 0.4 ? Math.max(d.prefer * 1.5, 125) : d.prefer * 0.85; const slack = 26; let move = 0; if (dist > want + slack) move = dir; else if (dist < want - slack) move = -dir;

@@ -57,6 +57,39 @@ export const ENEMIES = {
       { id: 'behind', clip: 'heavy', w: 0.5, a: 0.12, r: 0.75, range: 0, reach: 98, mult: 1.35, chainOnly: true, unblockable: true },
     ],
   },
+  // ---- Chapter 2
+  // stone skin: light hits barely scratch it until a heavy hit, a parry or a lost balance breaks it
+  sentinel: {
+    name: 'Stone Sentinel', look: 'sentinel', woken: 'sentinelWoken', stone: true, scale: 1.1, hp: 96, dmg: 19, speed: 84, poise: 52, xp: 34, gold: [10, 18],
+    detect: 420, block: 0, dodge: 0, prefer: 78, armored: true, slash: 0x5affdc,
+    attacks: [
+      { id: 'chop', clip: 'heavy', w: 0.7, a: 0.14, r: 0.7, range: 104, reach: 102, mult: 1.2, step: 110 },
+      { id: 'sweep', clip: 'atk1', w: 0.52, a: 0.12, r: 0.16, range: 96, reach: 96, mult: 0.8, next: 'sweep2' },
+      { id: 'sweep2', clip: 'atk2', w: 0.3, a: 0.12, r: 0.6, range: 0, reach: 98, mult: 0.9, step: 190, chainOnly: true },
+    ],
+  },
+  binder: {
+    name: 'Oathbinder', look: 'binder', scale: 1, hp: 70, dmg: 16, speed: 135, poise: 30, xp: 34, gold: [12, 20],
+    detect: 640, block: 0, dodge: 0.2, prefer: 300, ranged: true, retreats: true, slash: 0x5affdc,
+    attacks: [
+      { id: 'ward', clip: 'raise', w: 0.8, a: 0.12, r: 0.5, range: 900, ward: true },
+      { id: 'orb', clip: 'raise', w: 0.7, a: 0.08, r: 0.6, range: 620, projectile: 'orb', mult: 1 },
+      { id: 'push', clip: 'spin', w: 0.5, a: 0.14, r: 0.6, range: 78, reach: 92, mult: 0.8, kb: 380, unblockable: true },
+    ],
+  },
+  inquisitor: {
+    name: 'Inquisitor Vael', look: 'examiner', scale: 1.12, hp: 700, dmg: 25, speed: 165, poise: 105, xp: 240, gold: [80, 110],
+    detect: 560, block: 0.4, dodge: 0.22, prefer: 88, armored: true, enrageAt: 0.5, miniboss: true, slash: 0x5affdc,
+    attacks: [
+      { id: 'duel', clip: 'atk1', w: 0.46, a: 0.12, r: 0.1, range: 110, reach: 106, mult: 0.75, next: 'duel2' },
+      { id: 'duel2', clip: 'atk2', w: 0.24, a: 0.12, r: 0.12, range: 0, reach: 106, mult: 0.75, step: 220, chainOnly: true, next: 'duel3' },
+      { id: 'duel3', clip: 'atk3', w: 0.34, a: 0.16, r: 0.85, range: 0, reach: 118, mult: 1.2, step: 420, chainOnly: true },
+      { id: 'lunge', clip: 'atk3', w: 0.6, a: 0.22, r: 0.7, range: 360, minRange: 120, reach: 104, mult: 1.2, step: 940 },
+      { id: 'verdict', clip: 'heavy', w: 0.85, a: 0.14, r: 0.9, range: 280, reach: 96, mult: 1.2, wave: true, unblockable: true },
+      { id: 'sentence', clip: 'raise', w: 0.8, a: 1, r: 0.8, range: 700, minRange: 170, rain: 4, mult: 0.8, unblockable: true },
+      { id: 'counter', clip: 'atk2', w: 0.2, a: 0.12, r: 0.45, range: 0, reach: 104, mult: 0.9, chainOnly: true },
+    ],
+  },
   nest: { name: 'Shadow Nest', look: 'nest', nest: true, scale: 1, w: 66, h: 74, hp: 170, dmg: 0, speed: 0, poise: 9999, xp: 30, gold: [10, 16], detect: 0, block: 0, dodge: 0, prefer: 0, armored: true, attacks: [] },
   bloodbeast: {
     name: 'Blood Beast', look: 'bloodbeast', rig: 'beast', scale: 0.62, w: 78, h: 66, hp: 150, dmg: 21, speed: 170, poise: 60, xp: 36, gold: [12, 20],

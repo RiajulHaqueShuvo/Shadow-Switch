@@ -59,7 +59,7 @@ export class Player extends Fighter {
     else if (this.state === 'hurt') { this.brake(dt, 6); if (this.st > 0.3) this.set('move'); } else if (this.state === 'broken') { this.brake(dt, 8); this.anim.play('stagger'); if (this.st > 0.85) this.set('move'); } else if (this.state === 'heal') { this.brake(dt, 10); if (this.st > 0.6) this.set('move'); } else if (this.state === 'cast') { this.brake(dt, 12); this.vy = 0; if (this.st > this.castD) { this.grav = 1; this.set('move'); } }
     else if (this.state === 'parry') { this.brake(dt, 9); if (this.st > 0.2) this.set('move'); }
 
-    const was = this.onGround; const fall = this.vy; w.physics(this, dt);
+    if (this.state !== 'move') this.gliding = false; const was = this.onGround; const fall = this.vy; w.physics(this, dt);
     if (this.onGround) { this.coyote = 0.1; this.jumps = 0; this.airDash = true; if (!was && fall > 260) { Audio.play('land'); w.fx.dust(this.x, this.y, 5); if (this.state === 'move') { this.landT = 0.13; this.anim.play('land', { restart: true, blend: 0.03 }); } } if (this.solidGround && !w.onSpikes(this)) this.safe = { x: this.x - Math.sign(this.vx) * 20, y: this.y }; }
     this.landT = Math.max(0, (this.landT || 0) - dt);
   }
@@ -70,6 +70,9 @@ export class Player extends Fighter {
     const max = 250 * s.move * (this.shadow ? 1.08 : 1); const want = it.x * max; const k = this.onGround ? 14 : 7; this.vx += (want - this.vx) * (1 - Math.exp(-k * dt)); if (Math.abs(it.x) > 0.2) this.face = Math.sign(it.x);
     if (it.down && this.onGround && this.onOneway) this.drop = 0.2;
     if (!this.onGround && !it.jumpHeld && this.vy < -260) this.vy += 2600 * dt;
+    // Shadow Glide: hold Jump while falling. Rising air carries Kael up.
+    const up = this.world.draftAt(this.x, this.y); this.gliding = !this.onGround && !!it.jumpHeld && !it.down && this.can('glide') && (this.vy > 40 || (up && this.vy > -380));
+    if (this.gliding) { const to = up ? -330 : 150; this.vy = up ? Math.max(to, this.vy - 3600 * dt) : Math.min(this.vy, to); this.anim.play('glide', { blend: 0.12 }); if ((this.glideT = (this.glideT || 0) - dt) <= 0) { this.glideT = 0.06; this.world.fx.aura(this.x - this.face * 20, this.y - 40, 50, 0.7); } return; }
     if (!this.onGround) { if (!(this.anim.name === 'flip' && !this.anim.done)) this.anim.play(this.vy < 60 ? 'jump' : 'fall', { blend: 0.12 }); return; }
     const v = Math.abs(this.vx); if (v > 40) { if (this.stride()) { Audio.play('step'); if (v > 180) this.world.fx.dust(this.x + this.face * 12, this.y, 1); } } else if (this.landT <= 0) this.anim.play('idle', { blend: 0.16 });
   }

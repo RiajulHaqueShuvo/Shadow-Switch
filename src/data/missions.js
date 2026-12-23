@@ -1,5 +1,6 @@
 // G = ground level. ground: [x1, x2, y?]. plats / shadow: [x, y, width]. Encounters lock the screen until every wave is beaten.
-// An enemy entry is [type, x, minDifficulty?]
+// An enemy entry is [type, x, minDifficulty?]. statues: enemies that stand as stone until the fight starts.
+// lifts: [x, y, width, moveX, moveY, seconds]. pistons: [x, width, seconds, start]. drafts: [x, width, top] rising air.
 export const G = 440;
 export const MISSIONS = [
   {
@@ -73,7 +74,7 @@ export const MISSIONS = [
     objectives: [{ id: 'memory', text: 'Recover the lost memory' }, { id: 'parry', need: 6, text: 'Parry 6 attacks' }, { id: 'nopotion', text: 'Do not drink a potion' }],
   },
   {
-    id: 'm5', num: 5, name: 'The Hollow Beast', theme: 'hollow', level: 5, width: 6000, outro: true, chase: [2440, 4060, 208],
+    id: 'm5', num: 5, name: 'The Hollow Beast', theme: 'hollow', level: 5, width: 6000, outro: 'outro', chase: [2440, 4060, 208],
     brief: 'It guards the door Lyra went through. It has not eaten in three days.', startTalk: 'm5_start', endTalk: 'm5_end',
     ground: [[0, 1200], [1340, 2150], [2300, 2960], [3090, 3560], [3720, 6000]], solids: [[2720, G - 56, 80, 56], [3880, G - 62, 80, 62]], crumble: [[3580, 385, 120]],
     plats: [[760, 340, 150], [1650, 335, 170], [2170, 380, 110]], shadow: [[930, 245, 130], [1090, 165, 180], [1840, 250, 160]], spikes: [[1430, 80], [3290, 80]],
@@ -87,9 +88,94 @@ export const MISSIONS = [
     exit: 5850, reward: { xp: 600, gold: 260, iron: 10, crystal: 6, core: 2, essence: 1, item: 'shadow_fang', item2: 'hollow_heart' },
     objectives: [{ id: 'memory', text: 'Recover the lost memory' }, { id: 'nodeath', text: 'Never fall in battle' }, { id: 'parry', need: 5, text: 'Parry 5 attacks' }],
   },
+  // ---------------------------------------------------------------- Chapter 2: The Stone Oath
+  {
+    id: 'm6', num: 6, name: 'The Silent Capital', theme: 'capital', level: 6, width: 5900,
+    brief: 'Forty thousand people live in the capital. None of them is moving.', startTalk: 'm6_start', endTalk: 'm6_end',
+    ground: [[0, 1450], [1600, 2750], [2900, 3800], [3960, 5900]], solids: [[2330, G - 64, 130, 64]],
+    plats: [[900, 335, 170], [1110, 245, 150], [3000, 335, 160], [3210, 250, 170], [4280, 340, 160], [5120, 340, 160]], crumble: [[1480, 380, 100], [3830, 380, 110]],
+    shadow: [[1300, 165, 140], [3440, 170, 170]], spikes: [[2560, 90]],
+    hints: [[660, 'stone']], talks: [[480, 'm6_statue']],
+    encounters: [
+      { x: 700, l: 320, r: 1380, statues: [['sentinel', 1090]], waves: [[], [['soldier', 380], ['soldier', 1280]], [['sentinel', 1250], ['hunter', 400, 'hard']]] },
+      { x: 1880, l: 1620, r: 2320, statues: [['sentinel', 2060], ['sentinel', 2240]], waves: [[['hunter', 1680]], [['archer', 2260], ['hunter', 1680], ['soldier', 2200, 'hard']]] },
+      { x: 3180, l: 2920, r: 3790, statues: [['sentinel', 3400]], waves: [[['archer', 3720]], [['knight', 3700], ['hunter', 2980]], [['sentinel', 3680, 'hard'], ['archer', 3720, 'hard']]] },
+      { x: 4700, l: 4120, r: 5420, talk: 'm6_square', statues: [['sentinel', 4400], ['sentinel', 4560], ['sentinel', 4960], ['sentinel', 5110, 'hard']], waves: [[], [['assassin', 5300], ['soldier', 4240]], [['knight', 5300], ['sentinel', 4220]]] },
+    ],
+    chests: [[3520, 170, { gold: 130, crystal: 5, item: 'night_cloak' }], [1180, 245, { gold: 80, iron: 8 }]], memory: [1370, 165, 'mem6'],
+    exit: 5760, reward: { xp: 650, gold: 240, iron: 10, crystal: 5, core: 1, item: 'hunter_helmet', ability: 'glide' },
+    objectives: [{ id: 'memory', text: 'Recover the lost memory' }, { id: 'parry', need: 6, text: 'Parry 6 attacks' }, { id: 'chests', need: 2, text: 'Open both chests' }],
+  },
+  {
+    id: 'm7', num: 7, name: 'The Burned Archive', theme: 'archive', level: 7, width: 6300, ally: 'seren',
+    brief: 'The Council wrote down everything it did. Somebody is burning the shelves.', startTalk: 'm7_start', endTalk: 'm7_end',
+    ground: [[0, 1300], [1760, 2750], [3320, 4200], [4640, 6300]], solids: [[2480, G - 60, 120, 60]],
+    plats: [[760, 335, 160], [2020, 335, 170], [3560, 335, 160], [3790, 250, 150], [4880, 335, 170], [5640, 335, 170]], crumble: [[2980, 300, 130]],
+    shadow: [[1480, 150, 150], [4360, 140, 150]], spikes: [], drafts: [[1330, 400, 130], [2780, 510, 120], [4230, 380, 110]],
+    hints: [[1010, 'glide'], [2660, 'draft']], talks: [[420, 'm7_binder']],
+    encounters: [
+      { x: 600, l: 260, r: 1290, waves: [[['binder', 1150], ['soldier', 900]], [['soldier', 340], ['soldier', 1180], ['binder', 1230, 'hard']]] },
+      { x: 2080, l: 1780, r: 2740, statues: [['sentinel', 2300]], waves: [[['binder', 2660]], [['assassin', 1840], ['soldier', 2660]], [['binder', 2680], ['knight', 2580], ['hunter', 1840, 'hard']]] },
+      { x: 3560, l: 3340, r: 4190, waves: [[['assassin', 4060], ['archer', 4140]], [['bloodbeast', 4060], ['binder', 4130]], [['assassin', 3400, 'hard'], ['hunter', 4100]]] },
+      { x: 5180, l: 4680, r: 5900, talk: 'm7_hold', endTalk: 'm7_read', hold: 28, holdText: 'Protect Seren', holdHint: 'guard', crowd: 2, waves: [[['binder', 5780], ['soldier', 4760]]], pool: [['soldier', 5780], ['hunter', 4760], ['sentinel', 5760], ['archer', 5820], ['assassin', 4780], ['soldier', 4740], ['binder', 5800]] },
+    ],
+    chests: [[1560, 150, { gold: 150, crystal: 6 }], [3860, 250, { gold: 90, iron: 10 }]], memory: [4430, 140, 'mem7'],
+    exit: 6170, reward: { xp: 760, gold: 280, iron: 12, crystal: 6, core: 1, item: 'hunter_gloves' },
+    objectives: [{ id: 'memory', text: 'Recover the lost memory' }, { id: 'nofall', text: 'Never fall into the fire' }, { id: 'combo', need: 18, text: 'Reach an 18 hit combo' }],
+  },
+  {
+    id: 'm8', num: 8, name: 'The Guardian Quarry', theme: 'quarry', level: 8, width: 7340,
+    brief: 'Under the city they cut a giant out of the mountain. The machines never stopped.', startTalk: 'm8_start', endTalk: 'm8_end',
+    ground: [[0, 1150], [1950, 3200], [4000, 4980], [5800, 7340]], solids: [],
+    plats: [[700, 335, 160], [4200, 335, 150], [6440, 335, 170], [6670, 250, 150]], crumble: [],
+    lifts: [[1190, 400, 140, 220, 0, 5.5], [1570, 360, 140, 200, 40, 5], [3240, 415, 140, 0, -170, 6], [3560, 270, 150, 240, 90, 5.5], [5020, 400, 130, 170, -70, 5], [5380, 330, 130, 230, 70, 5]],
+    pistons: [[2130, 110, 4.4, 0], [2320, 110, 4.4, 1.5], [4440, 120, 5, 0], [5950, 110, 4, 0], [6120, 110, 4, 1.3]],
+    shadow: [[3420, 120, 140], [5240, 180, 120]], spikes: [],
+    hints: [[1000, 'lift'], [1970, 'piston'], [4060, 'smash']], talks: [[4020, 'm8_names']],
+    encounters: [
+      { x: 560, l: 240, r: 1140, waves: [[['bloodbeast', 1020]], [['sentinel', 1040], ['archer', 1090]], [['bloodbeast', 320], ['binder', 1080]]] },
+      { x: 2750, l: 2470, r: 3190, statues: [['sentinel', 2930]], waves: [[['binder', 3140]], [['knight', 3080], ['assassin', 2530]], [['sentinel', 3100], ['hunter', 2530], ['binder', 3150, 'hard']]] },
+      { x: 4320, l: 4020, r: 4970, statues: [['sentinel', 4660], ['sentinel', 4790, 'hard']], waves: [[['soldier', 4880], ['soldier', 4100]], [['knight', 4860], ['bloodbeast', 4120]], [['assassin', 4840], ['binder', 4920]]] },
+      { x: 6600, l: 6260, r: 7040, talk: 'm8_forge', waves: [[['knight', 6920], ['binder', 6990]], [['elite', 6900]]] },
+    ],
+    chests: [[3490, 120, { gold: 170, crystal: 6, core: 1 }], [6740, 250, { gold: 110, iron: 12 }]], memory: [5300, 180, 'mem8'],
+    exit: 7210, reward: { xp: 880, gold: 320, iron: 16, crystal: 7, core: 2, item: 'hunter_chest' },
+    objectives: [{ id: 'memory', text: 'Recover the lost memory' }, { id: 'nofall', text: 'Never fall from the lifts' }, { id: 'nopotion', text: 'Do not drink a potion' }],
+  },
+  {
+    id: 'm9', num: 9, name: 'The Council Hall', theme: 'council', level: 9, width: 6500, ally: 'seren', chase: [3560, 5640, 214], collapse: true,
+    brief: 'Five empty chairs, one man who still guards them, and a question for Seren.', startTalk: 'm9_start', endTalk: 'm9_end',
+    ground: [[0, 1250], [1400, 2300], [2440, 3900], [4060, 4560], [4740, 5150], [5300, 6500]], solids: [[4250, G - 58, 80, 58], [4960, G - 62, 80, 62]],
+    plats: [[800, 335, 170], [1010, 245, 150], [1680, 335, 160], [2580, 335, 150]], crumble: [[4590, 385, 120], [5165, 385, 120]],
+    shadow: [[1230, 165, 160], [1880, 235, 150]], spikes: [[4430, 80], [5480, 80]],
+    hints: [], talks: [],
+    encounters: [
+      { x: 600, l: 260, r: 1240, statues: [['sentinel', 880]], waves: [[['binder', 1160]], [['knight', 340], ['knight', 1150]], [['binder', 1180], ['assassin', 340], ['sentinel', 1100, 'hard']]] },
+      { x: 1700, l: 1420, r: 2290, waves: [[['elite', 2140]], [['binder', 2220], ['archer', 2240], ['hunter', 1480]]] },
+      { x: 2960, l: 2620, r: 3500, talk: 'm9_vael', endTalk: 'm9_confess', music: 'boss', waves: [[['inquisitor', 3300]]] },
+    ],
+    chests: [[1310, 165, { gold: 190, crystal: 7, core: 1 }]], memory: [1955, 235, 'mem9'],
+    exit: 6360, reward: { xp: 1000, gold: 380, iron: 16, crystal: 9, core: 2, item: 'oathbreaker' },
+    objectives: [{ id: 'memory', text: 'Recover the lost memory' }, { id: 'parry', need: 8, text: 'Parry 8 attacks' }, { id: 'nodeath', text: 'Never fall in battle' }],
+  },
+  {
+    id: 'm10', num: 10, name: 'The Stone Guardian', theme: 'council', level: 10, width: 4700, outro: 'outro2',
+    brief: 'It was told to stand until the oath ends. Nobody ever told it the oath was over.', startTalk: 'm10_start', endTalk: 'm10_end',
+    ground: [[0, 1300], [1720, 4700]], solids: [],
+    plats: [[760, 335, 170], [960, 245, 140]], shadow: [[1150, 160, 150]], spikes: [], drafts: [[1330, 360, 130]],
+    hints: [], talks: [],
+    encounters: [
+      { x: 580, l: 240, r: 1290, statues: [['sentinel', 860], ['sentinel', 1060]], waves: [[['binder', 1200]], [['assassin', 320], ['knight', 1180]]] },
+      { x: 2860, l: 2360, r: 3700, boss: 'stoneGuardian', talk: 'm10_boss', music: 'boss', spawn: 3400 },
+    ],
+    chests: [[1230, 160, { gold: 220, crystal: 8, core: 2 }]], memory: [1530, 170, 'mem10'], checkpoint: 2180,
+    exit: 4500, reward: { xp: 1300, gold: 500, iron: 20, crystal: 12, core: 3, essence: 1, item: 'oath_heart' },
+    objectives: [{ id: 'memory', text: 'Recover the lost memory' }, { id: 'nodeath', text: 'Never fall in battle' }, { id: 'parry', need: 5, text: 'Parry 5 attacks' }],
+  },
 ];
+for (const m of MISSIONS) m.ch = Math.ceil(m.num / 5);
 
 export const CHAPTERS = [
-  { num: 1, name: 'Ashes of Elarion', ready: true }, { num: 2, name: 'The Stone Oath', ready: false }, { num: 3, name: 'The Broken Brother', ready: false },
+  { num: 1, name: 'Ashes of Elarion', ready: true }, { num: 2, name: 'The Stone Oath', ready: true }, { num: 3, name: 'The Broken Brother', ready: false },
   { num: 4, name: 'The Loom of Night', ready: false }, { num: 5, name: 'Eclipse', ready: false },
 ];
