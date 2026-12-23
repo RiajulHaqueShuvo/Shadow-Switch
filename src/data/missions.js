@@ -1,0 +1,95 @@
+// G = ground level. ground: [x1, x2, y?]. plats / shadow: [x, y, width]. Encounters lock the screen until every wave is beaten.
+// An enemy entry is [type, x, minDifficulty?]
+export const G = 440;
+export const MISSIONS = [
+  {
+    id: 'm1', num: 1, name: 'Ashes of Elarion', theme: 'village', level: 1, width: 5000,
+    brief: 'Your village is burning. Find a survivor. Find Lyra.', startTalk: 'm1_start', endTalk: 'm1_end',
+    ground: [[0, 1500], [1620, 2900], [3010, 5000]], solids: [[2300, G - 60, 180, 60]],
+    plats: [[1120, 340, 170], [1330, 255, 150], [2620, 335, 190], [3260, 340, 160], [3460, 250, 170]], crumble: [[4000, 350, 130], [4760, 330, 120]], shadow: [],
+    spikes: [],
+    hints: [[120, 'move'], [560, 'attack'], [1380, 'jump'], [1900, 'block'], [2480, 'heavy'], [3130, 'dash']],
+    talks: [[640, 'm1_soldier'], [1820, 'm1_block']],
+    encounters: [
+      { x: 760, l: 420, r: 1260, waves: [[['soldier', 1010]], [['soldier', 1150]]] },
+      { x: 2000, l: 1660, r: 2290, waves: [[['soldier', 2180]], [['soldier', 1760], ['soldier', 2220]], [['soldier', 2200], ['soldier', 1740, 'hard']]] },
+      { x: 2690, l: 2490, r: 2890, waves: [[['soldier', 2850], ['soldier', 2530]], [['soldier', 2550], ['soldier', 2840]]] },
+      { x: 3480, l: 3160, r: 3860, waves: [[['soldier', 3780], ['soldier', 3200]], [['soldier', 3800], ['soldier', 3300], ['soldier', 3700, 'hard']], [['soldier', 3220], ['soldier', 3790], ['soldier', 3700, 'nightmare']]] },
+      { x: 4330, l: 3980, r: 4720, talk: 'm1_ambush', awaken: true, waves: [[['soldier', 4080], ['soldier', 4180], ['soldier', 4560], ['soldier', 4660]]], endTalk: 'm1_awaken' },
+    ],
+    chests: [[3560, 250, { gold: 40, iron: 4, item: 'guardian_gloves' }]], memory: [1405, 255, 'mem1'],
+    exit: 4900, reward: { xp: 150, gold: 60, iron: 4, item: 'guardian_boots', ability: 'switch' },
+    objectives: [{ id: 'memory', text: 'Recover the lost memory' }, { id: 'parry', need: 2, text: 'Parry 2 attacks' }, { id: 'nopotion', text: 'Do not drink a potion' }],
+  },
+  {
+    id: 'm2', num: 2, name: 'Whispering Forest', theme: 'forest', level: 2, width: 5600,
+    brief: 'Toren lives beyond the trees. So does something that hunts by sound.', startTalk: 'm2_start', endTalk: 'm2_end',
+    ground: [[0, 1300], [1430, 2350], [2350, 3150, 380], [3150, 3900], [4040, 5600]], solids: [],
+    plats: [[900, 345, 150], [1080, 262, 140], [1920, 340, 160], [3330, 335, 150], [4330, 340, 170]],
+    shadow: [[1270, 200, 120], [1450, 150, 170], [3560, 260, 130], [3740, 190, 170]], spikes: [[2700, 90, 380]],
+    hints: [[150, 'switch'], [1700, 'back'], [3220, 'plunge']], talks: [[1560, 'm2_hunter']],
+    encounters: [
+      { x: 620, l: 260, r: 1200, waves: [[['soldier', 980], ['soldier', 1100]], [['soldier', 340, 'hard'], ['soldier', 1100]]] },
+      { x: 1880, l: 1460, r: 2340, waves: [[['hunter', 2160]], [['hunter', 1560], ['soldier', 2260]], [['hunter', 2280], ['hunter', 1520]]] },
+      { x: 2960, l: 2820, r: 3560, waves: [[['hunter', 3420], ['soldier', 3300]], [['soldier', 3480], ['soldier', 3240], ['hunter', 3500, 'hard']]] },
+      { x: 4460, l: 4080, r: 4900, talk: 'm2_nest', nests: [4190, 4790], brood: 'hunter', waves: [[['soldier', 4640], ['hunter', 4330]]] },
+    ],
+    chests: [[3820, 190, { gold: 70, crystal: 3, item: 'ember_cloak' }], [2010, 340, { gold: 35, iron: 4 }]], memory: [1540, 150, 'mem2'],
+    exit: 5450, npcAtExit: 'seren', reward: { xp: 230, gold: 90, iron: 5, crystal: 1, item: 'guardian_helmet', ability: 'doubleJump' },
+    objectives: [{ id: 'memory', text: 'Recover the lost memory' }, { id: 'combo', need: 12, text: 'Reach a 12 hit combo' }, { id: 'chests', need: 2, text: 'Open both chests' }],
+  },
+  {
+    id: 'm3', num: 3, name: 'The Drowned Aqueduct', theme: 'aqueduct', level: 3, width: 6000,
+    brief: 'Cross the broken aqueduct. Archers own the high ground. Take it back.', startTalk: 'm3_start', endTalk: 'm3_end',
+    ground: [[0, 900], [1080, 1900], [2560, 3500], [4080, 4700, 380], [4700, 6000]], solids: [[1500, G - 80, 140, 80], [3200, G - 60, 120, 60]],
+    plats: [[930, 370, 110], [2880, 325, 170], [3750, 300, 120], [5050, 335, 190], [5330, 250, 170]],
+    crumble: [[1980, 360, 130], [2190, 290, 130], [2400, 350, 110], [3560, 370, 120], [3930, 340, 110]],
+    shadow: [[2230, 180, 120], [2420, 130, 170], [3780, 190, 150]], spikes: [[4360, 90, 380]],
+    hints: [[960, 'double'], [1910, 'crumble'], [3180, 'echo']], talks: [[1180, 'm3_archer']],
+    encounters: [
+      { x: 1330, l: 1090, r: 1890, waves: [[['archer', 1800], ['soldier', 1700]], [['archer', 1140], ['soldier', 1820], ['soldier', 1750, 'hard']], [['hunter', 1130], ['hunter', 1840], ['archer', 1800, 'nightmare']]] },
+      { x: 2850, l: 2570, r: 3490, waves: [[['hunter', 3400], ['archer', 3440]], [['archer', 2620], ['archer', 3440, 'hard'], ['soldier', 3380], ['soldier', 2680]], [['hunter', 2620], ['soldier', 3400], ['archer', 3450]]] },
+      { x: 5150, l: 4760, r: 5660, talk: 'm3_hold', hold: 24, crowd: 2, waves: [[['archer', 5400, null, 250], ['hunter', 5560]]], pool: [['soldier', 4820], ['soldier', 5580], ['hunter', 4820], ['archer', 5600], ['soldier', 5560], ['hunter', 5590], ['archer', 5130, null, 335]] },
+    ],
+    chests: [[2540, 130, { gold: 90, crystal: 4, item: 'stone_amulet' }], [5410, 250, { gold: 50, iron: 6 }]], memory: [3850, 190, 'mem3'],
+    exit: 5870, reward: { xp: 320, gold: 130, iron: 6, crystal: 2, item: 'guardian_chest' },
+    objectives: [{ id: 'memory', text: 'Recover the lost memory' }, { id: 'nofall', text: 'Never fall into the water' }, { id: 'parry', need: 4, text: 'Parry 4 attacks' }],
+  },
+  {
+    id: 'm4', num: 4, name: 'Gate of the Old Guard', theme: 'gate', level: 4, width: 5600,
+    brief: 'The dead still hold the gate. Their captain wears the wrong crest.', startTalk: 'm4_start', endTalk: 'm4_end',
+    ground: [[0, 1500], [1660, 2500], [2500, 3300, 370], [3300, 5600]], solids: [[1250, G - 70, 130, 70]],
+    plats: [[800, 340, 160], [1540, 340, 90], [2060, 335, 170], [3500, 335, 170], [3720, 250, 150]],
+    shadow: [[990, 250, 130], [1160, 170, 170], [2280, 235, 140]], spikes: [[2820, 100, 370]],
+    hints: [[300, 'shield'], [1720, 'link']], ally: 'seren', talks: [[420, 'm4_knight']],
+    encounters: [
+      { x: 700, l: 330, r: 1240, waves: [[['knight', 1080]], [['soldier', 420], ['soldier', 1160], ['hunter', 1190, 'hard']], [['knight', 420], ['soldier', 1150]]] },
+      { x: 2050, l: 1680, r: 2490, waves: [[['archer', 2420], ['knight', 2300]], [['hunter', 1740], ['soldier', 2420], ['hunter', 2440, 'hard']], [['knight', 2380], ['knight', 1780, 'hard'], ['archer', 2440]]] },
+      { x: 3560, l: 3320, r: 4050, waves: [[['knight', 3920], ['archer', 3980]], [['knight', 3390, 'nightmare'], ['soldier', 3380], ['soldier', 3980], ['archer', 3790, 'hard', 250]]] },
+      { x: 4620, l: 4260, r: 5200, talk: 'm4_elite', music: 'boss', waves: [[['elite', 4960]]] },
+    ],
+    chests: [[1260, 170, { gold: 110, crystal: 4, iron: 6 }], [3800, 250, { gold: 60, iron: 8 }]], memory: [2350, 235, 'mem4'],
+    exit: 5480, reward: { xp: 420, gold: 180, iron: 8, crystal: 4, core: 1, item: 'hunter_boots' },
+    objectives: [{ id: 'memory', text: 'Recover the lost memory' }, { id: 'parry', need: 6, text: 'Parry 6 attacks' }, { id: 'nopotion', text: 'Do not drink a potion' }],
+  },
+  {
+    id: 'm5', num: 5, name: 'The Hollow Beast', theme: 'hollow', level: 5, width: 6000, outro: true, chase: [2440, 4060, 208],
+    brief: 'It guards the door Lyra went through. It has not eaten in three days.', startTalk: 'm5_start', endTalk: 'm5_end',
+    ground: [[0, 1200], [1340, 2150], [2300, 2960], [3090, 3560], [3720, 6000]], solids: [[2720, G - 56, 80, 56], [3880, G - 62, 80, 62]], crumble: [[3580, 385, 120]],
+    plats: [[760, 340, 150], [1650, 335, 170], [2170, 380, 110]], shadow: [[930, 245, 130], [1090, 165, 180], [1840, 250, 160]], spikes: [[1430, 80], [3290, 80]],
+    hints: [], talks: [],
+    encounters: [
+      { x: 560, l: 220, r: 1190, waves: [[['bloodbeast', 1050]], [['hunter', 280], ['soldier', 1120], ['archer', 1150, 'hard']], [['bloodbeast', 330], ['hunter', 1130]]] },
+      { x: 1760, l: 1530, r: 2140, talk: 'm5_assassin', waves: [[['assassin', 2060]], [['bloodbeast', 2060], ['assassin', 1580, 'hard']], [['assassin', 1590], ['hunter', 2080]]] },
+      { x: 4820, l: 4290, r: 5530, boss: 'hollowBeast', talk: 'm5_boss', music: 'boss', spawn: 5230 },
+    ],
+    chests: [[1190, 165, { gold: 140, crystal: 5, core: 1 }]], memory: [1920, 250, 'mem5'], checkpoint: 4120,
+    exit: 5850, reward: { xp: 600, gold: 260, iron: 10, crystal: 6, core: 2, essence: 1, item: 'shadow_fang', item2: 'hollow_heart' },
+    objectives: [{ id: 'memory', text: 'Recover the lost memory' }, { id: 'nodeath', text: 'Never fall in battle' }, { id: 'parry', need: 5, text: 'Parry 5 attacks' }],
+  },
+];
+
+export const CHAPTERS = [
+  { num: 1, name: 'Ashes of Elarion', ready: true }, { num: 2, name: 'The Stone Oath', ready: false }, { num: 3, name: 'The Broken Brother', ready: false },
+  { num: 4, name: 'The Loom of Night', ready: false }, { num: 5, name: 'Eclipse', ready: false },
+];

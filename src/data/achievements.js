@@ -1,0 +1,16 @@
+export const ACHIEVEMENTS = [
+  { id: 'first_blood', name: 'First Blood', text: 'Defeat your first enemy', stat: 'kills', need: 1 },
+  { id: 'reaper', name: 'Shadow Reaper', text: 'Defeat 100 enemies', stat: 'kills', need: 100 },
+  { id: 'parry10', name: 'Read the Blade', text: 'Parry 10 attacks', stat: 'parries', need: 10 },
+  { id: 'parry50', name: 'Untouchable', text: 'Parry 50 attacks', stat: 'parries', need: 50 },
+  { id: 'combo15', name: 'Relentless', text: 'Reach a 15 hit combo', stat: 'bestCombo', need: 15 },
+  { id: 'echo', name: 'Between Heartbeats', text: 'Trigger Time Echo 5 times', stat: 'echo', need: 5 },
+  { id: 'link', name: 'What Is Broken', text: 'Use Soul Link 5 times', stat: 'link', need: 5 },
+  { id: 'chests', name: 'Nothing Left Behind', text: 'Open 8 chests', stat: 'chests', need: 8 },
+  { id: 'memories', name: 'What We Were', text: 'Recover all 5 memories of Chapter 1', stat: 'memories', need: 5 },
+  { id: 'beast', name: 'Still Hungry', text: 'Defeat the Hollow Beast', stat: 'bosses', need: 1 },
+  { id: 'level5', name: 'No Longer a Cadet', text: 'Reach level 5', stat: 'level', need: 5 },
+  { id: 'smith', name: 'Good Steel', text: 'Upgrade equipment 5 times', stat: 'upgrades', need: 5 },
+  { id: 'set', name: 'Dressed for War', text: 'Wear a full armor set', stat: 'fullSet', need: 1 },
+  { id: 'nightmare', name: 'Afraid of Nothing', text: 'Finish any mission on Nightmare', stat: 'nightmare', need: 1 },
+];
